@@ -2,15 +2,30 @@
 
 Fruit Cutter is a Fruit Ninja-style 2D game foundation controlled by real-time hand tracking.
 
-This Day 1 build focuses on the infrastructure you need before slicing gameplay exists:
+The current build focuses on the interaction pipeline and desktop packaging:
 
-- Pygame window and game loop
-- Configurable resolution and fullscreen toggle
-- OpenCV webcam capture with graceful failure handling
-- MediaPipe Hands tracking for a single hand
-- Index fingertip coordinate conversion into game space
-- Debug rendering for landmarks and fingertip position
-- Keyboard controls for quit, fullscreen, and debug mode
+- Pygame game loop and UI
+- OpenCV webcam capture with fallback handling
+- MediaPipe hand tracking for a single hand
+- Index fingertip position mapped into game space
+- Debug rendering for landmarks and fingertip location
+- Windows `.exe` packaging with PyInstaller
+
+## Download
+
+If you want to try the packaged version, download the latest Windows ZIP from the GitHub Releases page and run `FruitCutter.exe` inside the extracted folder.
+
+## Screenshots
+
+Add one or two gameplay screenshots or a short GIF/video here for your portfolio.
+
+## Tech Stack
+
+- Python
+- Pygame
+- OpenCV
+- MediaPipe
+- PyInstaller
 
 ## Project Structure
 
@@ -42,33 +57,28 @@ fruit_cutter/
     └── helpers.py
 ```
 
-## Architecture
+## What It Does
 
-The codebase is split by responsibility so the game stays maintainable as features grow.
+Fruit Cutter demonstrates the core pipeline for a webcam-controlled slicing game:
 
-`game/settings.py` holds all configurable constants in a dataclass instead of scattering magic numbers through the code.
+- Opens a Pygame window and keeps the game loop responsive
+- Captures webcam frames through OpenCV
+- Detects hand landmarks with MediaPipe
+- Converts the index fingertip into screen coordinates
+- Uses mouse fallback when the camera is unavailable
+- Shows debug feedback for troubleshooting tracking
 
-`game/state.py` defines the app state enum so the main loop can stay explicit and readable.
+## Why It Is Structured This Way
 
-`game/game.py` owns the Pygame lifecycle, event handling, rendering, FPS control, and high-level application flow.
+The camera logic is separated from the main loop so webcam failures do not freeze the game.
 
-`hand_tracking/hand_tracker.py` isolates OpenCV and MediaPipe setup, frame capture, landmark extraction, and debug landmark drawing.
+The hand tracker keeps the latest usable fingertip position independent from rendering, which makes the gameplay code easier to grow later.
 
-`utils/helpers.py` contains small reusable helpers such as clamping, range mapping, and text rendering.
-
-The `entities/`, `systems/`, and `ui/` packages are intentionally present now even though Day 1 does not need them yet. That gives the project a clean landing zone for future fruit entities, spawning logic, collision systems, and HUD components without forcing a later refactor.
-
-## Why the foundation looks this way
-
-The camera logic is separated from the game loop so webcam failures can be handled without freezing the Pygame window.
-
-The hand tracker keeps the latest usable fingertip position and landmark data independent from rendering so the game can continue to run even if a frame read fails.
-
-The game uses a plain 2D render surface rather than trying to draw the raw camera feed immediately. That keeps Day 1 focused on the interaction pipeline and makes the visual layer easy to replace later with actual gameplay elements.
+The game uses a clean 2D render surface instead of drawing the raw camera feed directly. That keeps the foundation simple and leaves room for future fruit, slicing effects, score combos, and HUD work.
 
 ## Install on Windows
 
-MediaPipe requires **Python 3.10+**. If `python --version` shows 3.8.x, camera/hand tracking will stay unavailable. Use Python 3.11 (or newer) via the Windows `py` launcher:
+MediaPipe requires Python 3.10 or newer. For the most reliable setup, use Python 3.11:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -77,25 +87,23 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-The first successful start downloads `assets/models/hand_landmarker.task` if it is missing (only needed for MediaPipe Tasks fallback).
+The first successful run may download `assets/models/hand_landmarker.task` if it is missing.
 
-Show your open hand / index finger clearly to the webcam. HUD `Control: HAND` means tracking is locked; `Control: MOUSE` means it fell back to the mouse.
-
-## Run
+## Run Locally
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-Or after activating the venv:
+Or, after activating the virtual environment:
 
 ```powershell
 python main.py
 ```
 
-## Deploy (Windows .exe)
+## Build a Windows Package
 
-Build a shareable Windows package with PyInstaller:
+Create the distributable `.exe` and ZIP package with:
 
 ```powershell
 .\build.ps1
@@ -103,12 +111,10 @@ Build a shareable Windows package with PyInstaller:
 
 Or double-click `build.bat`.
 
-Output:
+The build outputs are:
 
-- Run folder: `dist\FruitCutter\FruitCutter.exe`
-- Zip to share: `release\FruitCutter-Windows.zip`
-
-Players unzip and run `FruitCutter.exe`. A webcam is recommended for hand slicing; mouse works if the camera is unavailable.
+- `dist\FruitCutter\FruitCutter.exe`
+- `release\FruitCutter-Windows.zip`
 
 ## Controls
 
@@ -120,8 +126,17 @@ Players unzip and run `FruitCutter.exe`. A webcam is recommended for hand slicin
 ## Testing Checklist
 
 1. Launch the game and confirm the window opens at the configured resolution.
-2. Verify the window stays responsive when the webcam is connected and when it is disconnected.
+2. Verify the game remains responsive with and without a webcam.
 3. Move your index finger in view of the camera and confirm the fingertip marker follows it.
 4. Press `D` and confirm landmark debug rendering appears and disappears.
 5. Press `F` and confirm fullscreen toggles correctly on Windows.
 6. Press `ESC` and confirm the app closes cleanly and releases the webcam.
+
+## Portfolio Notes
+
+This project is a good portfolio example because it shows:
+
+- Real-time computer vision integration
+- Game loop design and state management
+- Defensive handling for missing hardware
+- Desktop packaging and release preparation
