@@ -1,0 +1,1 @@
+"""Game package for the Fruit Cutter project."""

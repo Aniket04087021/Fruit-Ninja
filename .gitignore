@@ -1,0 +1,11 @@
+build/
+dist/
+release/
+*.spec.bak
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+*.log

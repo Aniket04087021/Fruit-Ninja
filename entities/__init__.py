@@ -1,0 +1,1 @@
+"""Game entities for Fruit Cutter.""""""Game entities for the Fruit Cutter project."""

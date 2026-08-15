@@ -1,0 +1,1 @@
+"""Hand tracking package for webcam and MediaPipe integration."""
